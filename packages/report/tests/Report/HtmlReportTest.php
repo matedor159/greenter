@@ -108,6 +108,33 @@ class HtmlReportTest extends TestCase
         $this->showResult($document->getName(), $html);
     }
 
+    public function testDescripcionConSaltosDeLinea()
+    {
+        $report = $this->getReporter();
+        /** @var \Greenter\Model\Sale\Invoice $document */
+        $document = $this->createDocument(InvoiceStore::class);
+        $document->getDetails()[0]->setDescripcion("Laptop 14\"\nSerie: <b>ABC123</b>");
+
+        $html = $report->render($document, $this->getParamters());
+
+        $this->assertStringContainsString("Laptop 14&quot;<br />\nSerie: &lt;b&gt;ABC123&lt;/b&gt;", $html);
+    }
+
+    public function testDespatchDescripcionConSaltosDeLinea()
+    {
+        $report = $this->getReporter();
+        $report->setTemplate('despatch.html.twig');
+        /** @var \Greenter\Model\Despatch\Despatch $document */
+        $document = $this->createDocument(DespatchStore::class);
+        $document->getDetails()[0]->setDescripcion("Cemento Portland\nTipo I");
+        $parameters = $this->getDefaultParamters();
+        unset($parameters['user']['footer']);
+
+        $html = $report->render($document, $parameters);
+
+        $this->assertStringContainsString("Cemento Portland<br />\nTipo I", $html);
+    }
+
     public function provideDocs()
     {
         return [
